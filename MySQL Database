@@ -1,0 +1,54 @@
+FOODIE DIARIES WITH RAY — MySQL Database 
+ Run this file in phpMyAdmin or MySQL CLI:
+ mysql -u root -p < database.sql
+
+USE foodie_diaries;
+Table: users  (Customer Registrations)
+
+CREATE TABLE IF NOT EXISTS users (
+  id            INT UNSIGNED    NOT NULL AUTO_INCREMENT,
+  full_name     VARCHAR(150)    NOT NULL,
+  email         VARCHAR(254)    NOT NULL,
+  phone         VARCHAR(30)             DEFAULT NULL,
+  password_hash VARCHAR(255)    NOT NULL,    bcrypt via PHP password_hash()
+  is_verified   TINYINT(1)      NOT NULL DEFAULT 0,
+  verify_token  VARCHAR(100)            DEFAULT NULL,
+  created_at    TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at    TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP
+                                ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_users_email (email),
+  INDEX idx_users_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+ Table: contact_messages
+
+CREATE TABLE IF NOT EXISTS contact_messages (
+  id         INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+  name       VARCHAR(150)  NOT NULL,
+  email      VARCHAR(254)  NOT NULL,
+  phone      VARCHAR(30)           DEFAULT NULL,
+  subject    VARCHAR(250)          DEFAULT NULL,
+  message    TEXT          NOT NULL,
+  is_read    TINYINT(1)    NOT NULL DEFAULT 0,
+  created_at TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  INDEX idx_contact_read (is_read),
+  INDEX idx_contact_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_c
+
+ Table: sessions  (optional — for login)
+
+CREATE TABLE IF NOT EXISTS sessions (
+  session_id  VARCHAR(128)  NOT NULL,
+  user_id     INT UNSIGNED  NOT NULL,
+  ip_address  VARCHAR(45)           DEFAULT NULL,
+  user_agent  VARCHAR(500)          DEFAULT NULL,
+  created_at  TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  expires_at  TIMESTAMP     NOT NULL DEFAULT (CURRENT_TIMESTAMP + INTERVAL 30 DAY),
+  PRIMARY KEY (session_id),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_sessions_user (user_id),
+  INDEX idx_sessions_expires (expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+);
